@@ -1,0 +1,50 @@
+; System monitor for the desktop. Open it with: eww open monitor
+(defvar smt 8) ; threads per core: one row of the thread map
+(defpoll host :interval "1h" "uname -n")
+(defpoll os :interval "1h" "echo \"$(uname -s) $(uname -v).$(uname -r)\"")
+
+(defwindow monitor
+  :monitor 0
+  :geometry (geometry :x "-24px" :y "40px" :width "340px" :anchor "top right")
+  :stacking "bg"
+  :wm-ignore false :windowtype "utility"
+  (monitor))
+
+(defwidget monitor []
+  (box :class "monitor" :orientation "v" :space-evenly false :spacing 14
+    (box :class "head" :orientation "v" :space-evenly false
+      (label :class "time" :halign "start" :text {formattime(EWW_TIME, "%H:%M")})
+      (label :class "date" :halign "start" :text {formattime(EWW_TIME, "%Y-%m-%d")})
+      (label :class "host" :halign "start" :limit-width 40 :text "${host}  ${os}"))
+    (box :class "rings" :spacing 12
+      (ring :name "CPU" :class "cpu" :value {EWW_CPU.avg})
+      (ring :name "RAM" :class "ram" :value {EWW_RAM.used_mem_perc})
+      (ring :name "/" :class "disk" :value {EWW_DISK["/"].used_perc}))
+    (threads)
+    (box :class "facts" :orientation "v" :space-evenly false :spacing 4
+      (fact :name "Memory" :value "${round(EWW_RAM.used_mem / 1073741824, 1)} / ${round(EWW_RAM.total_mem / 1073741824, 0)} GB")
+      (for name in {matches(EWW_NET, ".*NET_UP.*") ? jq(EWW_NET, "keys | map(select(test(\"^lo\") | not))") : "[]"}
+        (fact :name name
+              :value "↓ ${round(EWW_NET[name].NET_DOWN / 1024, 0)}  ↑ ${round(EWW_NET[name].NET_UP / 1024, 0)} KB/s")))))
+
+(defwidget ring [name class value]
+  (box :orientation "v" :space-evenly false :spacing 6
+    (overlay
+      (box :width 84 :height 84
+        (circular-progress :class "ring ${class}" :value value :start-at 75 :thickness 8))
+      (label :class "ring-value" :text "${round(value, 0)}%"))
+    (label :class "ring-name" :text name)))
+
+; One square per logical CPU, coloured by use.
+(defwidget threads []
+  (box :class "threads" :orientation "v" :space-evenly false :spacing 2
+    (for row in {jq(EWW_CPU.cores, ". as $c | [range(0; length; ${smt})] | map($c[.:. + ${smt}])")}
+      (box :spacing 2
+        (for cpu in row
+          (box :class {cpu.usage >= 75 ? "t t4" : cpu.usage >= 50 ? "t t3" : cpu.usage >= 25 ? "t t2" : cpu.usage >= 5 ? "t t1" : "t"}
+               :tooltip "${cpu.core}: ${cpu.usage}%"))))))
+
+(defwidget fact [name value]
+  (box :class "fact" :space-evenly false
+    (label :class "fact-name" :halign "start" :hexpand true :text name)
+    (label :class "fact-value" :halign "end" :text value)))

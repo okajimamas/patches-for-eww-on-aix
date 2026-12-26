@@ -1,0 +1,901 @@
+eww: AIX system values, X11 fixes, crate versions that support AIX.
+Written by Claude Code (AI), directed by okajimamas, December 2026. License: MIT, as eww. Copyright 2026 okajimamas.
+
+--- a/eww/Cargo.lock	2026-12-26 15:45:16.227946262 +0000
++++ b/eww/Cargo.lock	2026-12-26 15:45:16.234701156 +0000
+@@ -390,9 +390,9 @@
+ 
+ [[package]]
+ name = "byteorder"
+-version = "1.5.0"
++version = "1.5.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "1fd0f2584146f6f2ef48085050886acf353beff7305ebd1ae69500e27c67f64b"
++checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
+ 
+ [[package]]
+ name = "bytes"
+@@ -501,9 +501,9 @@
+ 
+ [[package]]
+ name = "cfg_aliases"
+-version = "0.2.1"
++version = "0.2.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "613afe47fcd5fac7ccf1db93babcb082c5994d996f20b8b159f2ad1658eb5724"
++checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
+ 
+ [[package]]
+ name = "chrono"
+@@ -517,7 +517,7 @@
+  "num-traits",
+  "pure-rust-locales",
+  "wasm-bindgen",
+- "windows-link",
++ "windows-link 0.1.1",
+ ]
+ 
+ [[package]]
+@@ -979,6 +979,7 @@
+ dependencies = [
+  "anyhow",
+  "bincode",
++ "cc",
+  "chrono",
+  "clap",
+  "clap_complete",
+@@ -996,7 +997,7 @@
+  "libc",
+  "log",
+  "maplit",
+- "nix 0.29.0",
++ "nix 0.31.4",
+  "notifier_host",
+  "notify",
+  "once_cell",
+@@ -1850,9 +1851,9 @@
+ 
+ [[package]]
+ name = "libc"
+-version = "0.2.159"
++version = "0.2.192"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "561d97a539a36e26a9a5fad1ea11a3039a67714694aaa379433e580854bc3dc5"
++checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
+ 
+ [[package]]
+ name = "libm"
+@@ -1958,14 +1959,13 @@
+ 
+ [[package]]
+ name = "mio"
+-version = "1.0.2"
++version = "1.2.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "80e04d1dcff3aae0704555fe5fee3bcfaf3d1fdf8a7e521d5b9d2b42acb52cec"
++checksum = "2cdc282e00476816b4c0672d24e3cbf09caf9fef4916d8910fd9ffcefaebdc0b"
+ dependencies = [
+- "hermit-abi 0.3.9",
+  "libc",
+  "wasi",
+- "windows-sys 0.52.0",
++ "windows-sys 0.61.2",
+ ]
+ 
+ [[package]]
+@@ -1988,9 +1988,9 @@
+ 
+ [[package]]
+ name = "nix"
+-version = "0.29.0"
++version = "0.31.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "71e2746dc3a24dd78b3cfcb7be93368c6de9963d30f43a6a73998a9cf4b17b46"
++checksum = "2bc81ce8148d3b4f3274da811f11cdd824ae661ee4ef732cdb229825cf5be7f7"
+ dependencies = [
+  "bitflags 2.6.0",
+  "cfg-if",
+@@ -2662,10 +2662,11 @@
+ 
+ [[package]]
+ name = "signal-hook-registry"
+-version = "1.4.2"
++version = "1.4.9"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "a9e9e0b4211b72e7b8b6e85c807d36c212bdb33ea8587f7569562a84df5465b1"
++checksum = "e8688983a5d291cd2220e0f2823aa7b29a2c221ae7066b5815408ea3a3808a34"
+ dependencies = [
++ "errno",
+  "libc",
+ ]
+ 
+@@ -2942,7 +2943,7 @@
+  "backtrace",
+  "bytes",
+  "libc",
+- "mio 1.0.2",
++ "mio 1.2.6",
+  "parking_lot",
+  "pin-project-lite",
+  "signal-hook-registry",
+@@ -3304,6 +3305,12 @@
+ checksum = "76840935b766e1b0a05c0066835fb9ec80071d4c09a16f6bd5f7e655e3c14c38"
+ 
+ [[package]]
++name = "windows-link"
++version = "0.2.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
++
++[[package]]
+ name = "windows-result"
+ version = "0.1.2"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -3340,6 +3347,15 @@
+ ]
+ 
+ [[package]]
++name = "windows-sys"
++version = "0.61.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
++dependencies = [
++ "windows-link 0.2.1",
++]
++
++[[package]]
+ name = "windows-targets"
+ version = "0.48.5"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -3539,8 +3555,6 @@
+ [[package]]
+ name = "zbus"
+ version = "3.15.2"
+-source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "675d170b632a6ad49804c8cf2105d7c31eddd3312555cffd4b740e08e97c25e6"
+ dependencies = [
+  "async-broadcast",
+  "async-process",
+@@ -3555,6 +3569,7 @@
+  "futures-util",
+  "hex",
+  "nix 0.26.4",
++ "nix 0.31.4",
+  "once_cell",
+  "ordered-stream",
+  "rand",
+--- a/eww/Cargo.toml	2026-12-26 15:45:16.227981181 +0000
++++ b/eww/Cargo.toml	2026-12-26 15:45:16.234737518 +0000
+@@ -1,5 +1,6 @@
+ [workspace]
+ members = ["crates/*"]
++exclude = ["vendor-aix"]
+ resolver = "2"
+ 
+ [workspace.dependencies]
+@@ -41,7 +42,7 @@
+ libc = "0.2"
+ log = "0.4"
+ maplit = "1"
+-nix = "0.29.0"
++nix = "0.31"
+ notify = "6.1.1"
+ once_cell = "1.19"
+ pretty_assertions = "1.4.0"
+@@ -65,3 +66,6 @@
+ 
+ [profile.dev]
+ split-debuginfo = "unpacked"
++
++[patch.crates-io]
++zbus = { path = "vendor-aix/zbus" }
+--- a/eww/crates/eww/Cargo.toml	2026-12-26 15:45:16.228051049 +0000
++++ b/eww/crates/eww/Cargo.toml	2026-12-26 15:45:16.234831871 +0000
+@@ -51,9 +51,15 @@
+ serde_json.workspace = true
+ serde = { workspace = true, features = ["derive"] }
+ simple-signal.workspace = true
+-sysinfo = { workspace = true }
+ tokio-util.workspace = true
+ tokio = { workspace = true, features = ["full"] }
+ unescape.workspace = true
+ wait-timeout.workspace = true
+ zbus = { workspace = true, default-features = false, features = ["tokio"] }
++
++# AIX has its own system_stats module; sysinfo does not support it.
++[target.'cfg(not(target_os = "aix"))'.dependencies]
++sysinfo.workspace = true
++
++[build-dependencies]
++cc = "1"
+--- a/eww/crates/eww/build.rs	2026-12-26 15:45:16.228066958 +0000
++++ b/eww/crates/eww/build.rs	2026-12-26 15:45:16.234843649 +0000
+@@ -1,5 +1,10 @@
+ use std::process::Command;
+ fn main() {
++    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("aix") {
++        println!("cargo:rerun-if-changed=src/config/system_stats_aix.c");
++        cc::Build::new().file("src/config/system_stats_aix.c").define("_ALL_SOURCE", None).compile("eww_system_stats_aix");
++        println!("cargo:rustc-link-lib=perfstat");
++    }
+     let output = Command::new("git").args(["rev-parse", "HEAD"]).output();
+     if let Ok(output) = output {
+         if let Ok(hash) = String::from_utf8(output.stdout) {
+--- a/eww/crates/eww/src/app.rs	2026-12-26 15:45:16.228098217 +0000
++++ b/eww/crates/eww/src/app.rs	2026-12-26 15:45:16.234877189 +0000
+@@ -651,8 +651,22 @@
+         if let Some(geometry) = window_init.geometry {
+             let _ = apply_window_position(geometry, monitor_geometry, &window);
+             if window_init.backend_options.x11.window_type != yuck::config::backend_window_options::X11WindowType::Normal {
++                // The window manager may insist on another place, for example below a panel. Its answer is a new configure
++                // event, so moving the window back every time never ends and keeps both busy: try each place a few times only.
++                let tries = std::cell::Cell::new(((0, 0), 0));
+                 window.connect_configure_event(move |window, _| {
+-                    let _ = apply_window_position(geometry, monitor_geometry, window);
++                    let mut target = geometry;
++                    target.size = Coords::from_pixels(window.size());
++                    let rect = get_window_rectangle(target, monitor_geometry);
++                    let place = (rect.x(), rect.y());
++                    let count = match tries.get() {
++                        (last, count) if last == place => count,
++                        _ => 0,
++                    };
++                    if count < 3 {
++                        tries.set((place, count + 1));
++                        let _ = apply_window_position(geometry, monitor_geometry, window);
++                    }
+                     false
+                 });
+             }
+--- a/eww/crates/eww/src/client.rs	2026-12-26 15:45:16.228128478 +0000
++++ b/eww/crates/eww/src/client.rs	2026-12-26 15:45:16.234918884 +0000
+@@ -30,6 +30,10 @@
+     log::debug!("Forwarding options to server");
+     stream.set_nonblocking(false).context("Failed to set stream to non-blocking")?;
+ 
++    // The daemon answers or closes after 100 ms at most, so wait clearly longer: with the same 100 ms here, a slow first window made
++    // this read time out and start a second daemon. Set before writing, while the daemon cannot have closed the connection yet.
++    stream.set_read_timeout(Some(std::time::Duration::from_secs(3))).context("Failed to set read timeout")?;
++
+     let message_bytes = bincode::serialize(&action)?;
+ 
+     stream.write(&(message_bytes.len() as u32).to_be_bytes()).context("Failed to send command size header to IPC stream")?;
+@@ -37,7 +41,6 @@
+     stream.write_all(&message_bytes).context("Failed to write command to IPC stream")?;
+ 
+     let mut buf = Vec::new();
+-    stream.set_read_timeout(Some(std::time::Duration::from_millis(100))).context("Failed to set read timeout")?;
+     stream.read_to_end(&mut buf).context("Error reading response from server")?;
+ 
+     Ok(if buf.is_empty() {
+--- a/eww/crates/eww/src/config/inbuilt.rs	2026-12-26 15:45:16.228164550 +0000
++++ b/eww/crates/eww/src/config/inbuilt.rs	2026-12-26 15:45:16.234974108 +0000
+@@ -62,6 +62,10 @@
+     // @prop { <name>: { up, down } }
+     "EWW_NET" [2] => || Ok(DynVal::from(net())) ,
+ 
++    // @desc EWW_ACTIVITY - Disk transfer in bytes per second and the programs that use the most CPU, in percent of the machine (AIX only)
++    // @prop { disk_read, disk_write, top: [{ name, count, cpu }] }
++    "EWW_ACTIVITY" [2] => || Ok(DynVal::from(get_activity())) ,
++
+     // @desc EWW_TIME - the current UNIX timestamp
+     "EWW_TIME" [1] => || Ok(DynVal::from(get_time())) ,
+ }
+--- a/eww/crates/eww/src/config/mod.rs	2026-12-26 15:45:16.228176161 +0000
++++ b/eww/crates/eww/src/config/mod.rs	2026-12-26 15:45:16.234991759 +0000
+@@ -2,6 +2,7 @@
+ pub mod inbuilt;
+ pub mod script_var;
+ pub mod scss;
++#[cfg_attr(target_os = "aix", path = "system_stats_aix.rs")]
+ pub mod system_stats;
+ pub mod window_definition;
+ pub use eww_config::*;
+--- a/eww/crates/eww/src/config/system_stats.rs	2026-12-26 15:45:16.228203199 +0000
++++ b/eww/crates/eww/src/config/system_stats.rs	2026-12-26 15:45:16.235030869 +0000
+@@ -254,6 +254,11 @@
+     Err(anyhow::anyhow!("Eww doesn't support your OS for getting the battery capacity"))
+ }
+ 
++/// Only the AIX version fills this in.
++pub fn get_activity() -> String {
++    "{}".to_string()
++}
++
+ pub fn net() -> String {
+     let (ref mut last_refresh, ref mut networks) = &mut *NETWORKS.lock().unwrap();
+ 
+--- a/eww/crates/eww/src/config/system_stats_aix.c	1970-01-01 00:00:00.000000000 +0000
++++ b/eww/crates/eww/src/config/system_stats_aix.c	2026-12-26 15:45:16.235047275 +0000
+@@ -0,0 +1,221 @@
++/* AIX system statistics for system_stats_aix.rs.
++ * Written in C so that the structures come from the system headers.
++ * Every function returns the number of entries, or -1 on error. */
++#include <errno.h>
++#include <libperfstat.h>
++#include <procinfo.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/mntctl.h>
++#include <sys/proc.h>
++#include <sys/statvfs.h>
++#include <sys/types.h>
++#include <sys/vmount.h>
++
++typedef struct {
++    char name[64];
++    unsigned long long busy, total;
++} eww_cpu;
++
++typedef struct {
++    unsigned long long total, free, available, swap_total, swap_free;
++    unsigned long long process, system, file_cache;
++} eww_memory;
++
++typedef struct {
++    char name[64];
++    unsigned long long sent, received;
++} eww_net;
++
++typedef struct {
++    char mount_point[1024];
++    char device[1024];
++    unsigned long long total, available;
++} eww_disk;
++
++/* perfstat counts memory in 4 KiB pages, whatever page size is in use. */
++#define PERFSTAT_PAGE 4096ULL
++
++typedef struct {
++    /* PURR ticks; one core gives as many as the timebase. Cores that the partition ceded count nowhere. */
++    unsigned long long user, sys, idle, wait, timebase;
++    unsigned long long mhz;
++    double entitled; /* cores */
++    int threads;     /* per core */
++} eww_system;
++
++typedef struct {
++    char name[64];
++    unsigned long long pid, start, nsec;
++} eww_process;
++
++int eww_aix_system(eww_system *out) {
++    perfstat_partition_total_t p;
++    perfstat_cpu_total_t t;
++    memset(&p, 0, sizeof p);
++    memset(&t, 0, sizeof t);
++    memset(out, 0, sizeof *out);
++    if (perfstat_partition_total(NULL, &p, sizeof p, 1) != 1) return -1;
++    if (perfstat_cpu_total(NULL, &t, sizeof t, 1) == 1) out->mhz = t.processorHZ / 1000000ULL;
++    out->user = p.puser;
++    out->sys = p.psys;
++    out->idle = p.pidle;
++    out->wait = p.pwait;
++    out->timebase = p.timebase_last;
++    out->entitled = p.entitled_proc_capacity > 0 ? p.entitled_proc_capacity / 100.0 : p.online_cpus;
++    out->threads = p.smt_thrds;
++    return 1;
++}
++
++/* Bytes read from and written to all disks since boot. */
++int eww_aix_disk_io(unsigned long long *read, unsigned long long *written) {
++    perfstat_disk_total_t d;
++    memset(&d, 0, sizeof d);
++    if (perfstat_disk_total(NULL, &d, sizeof d, 1) != 1) return -1;
++    *read = d.rblks * 512ULL;
++    *written = d.wblks * 512ULL;
++    return 1;
++}
++
++/* CPU time of every process, without the kernel's idle loops. Release with eww_aix_free. */
++int eww_aix_processes(eww_process **out) {
++    static struct procentry64 block[256]; /* called under a lock only */
++    eww_process *list = NULL, *bigger;
++    int n = 0, room = 0, got, i;
++    pid_t next = 0;
++    do {
++        got = getprocs64(block, sizeof block[0], NULL, 0, &next, 256);
++        if (got < 0) {
++            free(list);
++            return -1;
++        }
++        if (n + got > room) {
++            room = n + got + 256;
++            bigger = realloc(list, room * sizeof *list);
++            if (bigger == NULL) {
++                free(list);
++                return -1;
++            }
++            list = bigger;
++        }
++        for (i = 0; i < got; i++) {
++            struct procentry64 *p = &block[i];
++            if (p->pi_state == SZOMB) continue;
++            if ((p->pi_flags & SKPROC) && strcmp(p->pi_comm, "wait") == 0) continue;
++            memset(&list[n], 0, sizeof list[n]);
++            strncpy(list[n].name, p->pi_comm, sizeof list[n].name - 1);
++            list[n].pid = p->pi_pid;
++            list[n].start = p->pi_start;
++            /* tv_usec holds nanoseconds in this structure. */
++            list[n].nsec = ((unsigned long long)p->pi_ru.ru_utime.tv_sec + p->pi_ru.ru_stime.tv_sec) * 1000000000ULL
++                         + p->pi_ru.ru_utime.tv_usec + p->pi_ru.ru_stime.tv_usec;
++            n++;
++        }
++    } while (got == 256);
++    *out = list;
++    return n;
++}
++
++/* Clock ticks of each logical CPU. */
++int eww_aix_cpus(eww_cpu *out, int max) {
++    perfstat_id_t first;
++    int count, got, i;
++    perfstat_cpu_t *cpus;
++    count = perfstat_cpu(NULL, NULL, sizeof(perfstat_cpu_t), 0);
++    if (count <= 0) return -1;
++    if (out == NULL) return count;
++    if (count > max) count = max;
++    cpus = calloc(count, sizeof *cpus);
++    if (cpus == NULL) return -1;
++    strcpy(first.name, FIRST_CPU);
++    got = perfstat_cpu(&first, cpus, sizeof *cpus, count);
++    for (i = 0; i < got; i++) {
++        memset(&out[i], 0, sizeof out[i]);
++        strncpy(out[i].name, cpus[i].name, sizeof out[i].name - 1);
++        out[i].busy = cpus[i].user + cpus[i].sys;
++        out[i].total = out[i].busy + cpus[i].idle + cpus[i].wait;
++    }
++    free(cpus);
++    return got;
++}
++
++int eww_aix_memory(eww_memory *out) {
++    perfstat_memory_total_t m;
++    unsigned long long avail;
++    memset(&m, 0, sizeof m);
++    if (perfstat_memory_total(NULL, &m, sizeof m, 1) != 1) return -1;
++    avail = m.real_avail > 0 ? m.real_avail : m.real_free;
++    if (avail > m.real_total) avail = m.real_total;
++    out->total = m.real_total * PERFSTAT_PAGE;
++    out->free = m.real_free * PERFSTAT_PAGE;
++    out->available = avail * PERFSTAT_PAGE;
++    out->swap_total = m.pgsp_total * PERFSTAT_PAGE;
++    out->swap_free = m.pgsp_free * PERFSTAT_PAGE;
++    out->process = m.real_process * PERFSTAT_PAGE;
++    out->system = m.real_system * PERFSTAT_PAGE;
++    out->file_cache = m.numperm * PERFSTAT_PAGE;
++    return 1;
++}
++
++int eww_aix_networks(eww_net *out, int max) {
++    perfstat_id_t first;
++    int count, got, i;
++    perfstat_netinterface_t *nets;
++    count = perfstat_netinterface(NULL, NULL, sizeof(perfstat_netinterface_t), 0);
++    if (count <= 0) return count;
++    if (out == NULL) return count;
++    if (count > max) count = max;
++    nets = calloc(count, sizeof *nets);
++    if (nets == NULL) return -1;
++    strcpy(first.name, FIRST_NETINTERFACE);
++    got = perfstat_netinterface(&first, nets, sizeof *nets, count);
++    for (i = 0; i < got; i++) {
++        memset(&out[i], 0, sizeof out[i]);
++        strncpy(out[i].name, nets[i].name, sizeof out[i].name - 1);
++        out[i].sent = nets[i].obytes;
++        out[i].received = nets[i].ibytes;
++    }
++    free(nets);
++    return got;
++}
++
++/* Local file systems only: statvfs on a dead NFS server would block eww, and
++ * namefs mounts only repeat another file system. Release with eww_aix_free. */
++int eww_aix_disks(eww_disk **out) {
++    int size = 0, count = -1, tries, i, n = 0;
++    char *buf = NULL, *p;
++    eww_disk *disks;
++    if (mntctl(MCTL_QUERY, sizeof size, (char *)&size) != 0 || size <= 0) return -1;
++    for (tries = 0; tries < 5; tries++) {
++        size += 4096;
++        free(buf);
++        buf = malloc(size);
++        if (buf == NULL) return -1;
++        count = mntctl(MCTL_QUERY, size, buf);
++        if (count != 0) break; /* 0: more was mounted since, *(int *)buf bytes are needed */
++        size = *(int *)buf;
++    }
++    if (count <= 0 || (disks = calloc(count, sizeof *disks)) == NULL) {
++        free(buf);
++        return -1;
++    }
++    for (i = 0, p = buf; i < count; i++, p += ((struct vmount *)p)->vmt_length) {
++        struct vmount *vm = (struct vmount *)p;
++        struct statvfs st;
++        if (vm->vmt_gfstype != MNT_J2 && vm->vmt_gfstype != MNT_JFS && vm->vmt_gfstype != MNT_CDROM) continue;
++        strncpy(disks[n].mount_point, vmt2dataptr(vm, VMT_STUB), sizeof disks[n].mount_point - 1);
++        strncpy(disks[n].device, vmt2dataptr(vm, VMT_OBJECT), sizeof disks[n].device - 1);
++        if (statvfs(disks[n].mount_point, &st) != 0 || st.f_blocks == 0) {
++            memset(&disks[n], 0, sizeof disks[n]);
++            continue;
++        }
++        disks[n].total = (unsigned long long)st.f_blocks * st.f_frsize;
++        disks[n].available = (unsigned long long)st.f_bavail * st.f_frsize;
++        n++;
++    }
++    free(buf);
++    *out = disks;
++    return n;
++}
++
++void eww_aix_free(void *p) { free(p); }
+--- a/eww/crates/eww/src/config/system_stats_aix.rs	1970-01-01 00:00:00.000000000 +0000
++++ b/eww/crates/eww/src/config/system_stats_aix.rs	2026-12-26 15:45:16.235062788 +0000
+@@ -0,0 +1,302 @@
++//! AIX version of `system_stats.rs`: `sysinfo` does not support AIX, so the values
++//! come from libperfstat, mntctl and statvfs through `system_stats_aix.c`.
++
++use anyhow::Result;
++use once_cell::sync::Lazy;
++use std::{
++    collections::HashMap,
++    ffi::{c_char, c_int, c_ulonglong, c_void, CStr},
++    sync::Mutex,
++    time::Instant,
++};
++
++#[repr(C)]
++#[derive(Clone, Copy)]
++struct Cpu {
++    name: [c_char; 64],
++    busy: c_ulonglong,
++    total: c_ulonglong,
++}
++
++#[repr(C)]
++#[derive(Default)]
++struct Memory {
++    total: c_ulonglong,
++    free: c_ulonglong,
++    available: c_ulonglong,
++    swap_total: c_ulonglong,
++    swap_free: c_ulonglong,
++    process: c_ulonglong,
++    system: c_ulonglong,
++    file_cache: c_ulonglong,
++}
++
++#[repr(C)]
++#[derive(Clone, Copy, Default)]
++struct System {
++    user: c_ulonglong,
++    sys: c_ulonglong,
++    idle: c_ulonglong,
++    wait: c_ulonglong,
++    timebase: c_ulonglong,
++    mhz: c_ulonglong,
++    entitled: f64,
++    threads: c_int,
++}
++
++#[repr(C)]
++struct Process {
++    name: [c_char; 64],
++    pid: c_ulonglong,
++    start: c_ulonglong,
++    nsec: c_ulonglong,
++}
++
++#[repr(C)]
++#[derive(Clone, Copy)]
++struct Net {
++    name: [c_char; 64],
++    sent: c_ulonglong,
++    received: c_ulonglong,
++}
++
++#[repr(C)]
++struct Disk {
++    mount_point: [c_char; 1024],
++    device: [c_char; 1024],
++    total: c_ulonglong,
++    available: c_ulonglong,
++}
++
++extern "C" {
++    fn eww_aix_system(out: *mut System) -> c_int;
++    fn eww_aix_disk_io(read: *mut c_ulonglong, written: *mut c_ulonglong) -> c_int;
++    fn eww_aix_processes(out: *mut *mut Process) -> c_int;
++    fn eww_aix_cpus(out: *mut Cpu, max: c_int) -> c_int;
++    fn eww_aix_memory(out: *mut Memory) -> c_int;
++    fn eww_aix_networks(out: *mut Net, max: c_int) -> c_int;
++    fn eww_aix_disks(out: *mut *mut Disk) -> c_int;
++    fn eww_aix_free(p: *mut c_void);
++}
++
++const EMPTY_CPU: Cpu = Cpu { name: [0; 64], busy: 0, total: 0 };
++const EMPTY_NET: Net = Net { name: [0; 64], sent: 0, received: 0 };
++
++/// The C side always leaves a terminating NUL in its zero-filled buffers.
++fn text(chars: &[c_char]) -> String {
++    unsafe { CStr::from_ptr(chars.as_ptr()) }.to_string_lossy().into_owned()
++}
++
++/// Calls `fetch` once for the number of entries and once for the entries.
++fn fetch_all<T: Copy>(empty: T, fetch: unsafe extern "C" fn(*mut T, c_int) -> c_int) -> Vec<T> {
++    let count = unsafe { fetch(std::ptr::null_mut(), 0) };
++    if count <= 0 {
++        return Vec::new();
++    }
++    let mut entries = vec![empty; count as usize];
++    let got = unsafe { fetch(entries.as_mut_ptr(), count) };
++    entries.truncate(got.max(0) as usize);
++    entries
++}
++
++fn percent(now: &Cpu, before: Option<&(u64, u64)>) -> f64 {
++    // Without an earlier sample, this is the average since boot.
++    let (busy, total) = before.copied().unwrap_or((0, 0));
++    let total = now.total.saturating_sub(total);
++    if total == 0 {
++        return 0.0;
++    }
++    (now.busy.saturating_sub(busy) as f64 / total as f64 * 100.0).min(100.0)
++}
++
++#[derive(Default)]
++struct CpuSample {
++    system: System,
++    cpus: HashMap<String, (u64, u64)>,
++}
++
++static CPUS: Lazy<Mutex<CpuSample>> = Lazy::new(Default::default);
++static NETWORKS: Lazy<Mutex<Option<(Instant, HashMap<String, (u64, u64)>)>>> = Lazy::new(Default::default);
++
++pub fn get_disks() -> String {
++    let mut disks = std::ptr::null_mut();
++    let count = unsafe { eww_aix_disks(&mut disks) };
++    if count < 0 || disks.is_null() {
++        return "{}".to_string();
++    }
++    let result = unsafe { std::slice::from_raw_parts(disks, count as usize) }
++        .iter()
++        .map(|d| {
++            let used = d.total.saturating_sub(d.available);
++            (
++                text(&d.mount_point),
++                serde_json::json!({
++                    "name": text(&d.device),
++                    "total": d.total,
++                    "free": d.available,
++                    "used": used,
++                    "used_perc": (used as f32 / d.total as f32) * 100f32
++                }),
++            )
++        })
++        .collect::<serde_json::Value>()
++        .to_string();
++    unsafe { eww_aix_free(disks.cast()) };
++    result
++}
++
++pub fn get_ram() -> String {
++    let mut memory = Memory::default();
++    if unsafe { eww_aix_memory(&mut memory) } != 1 {
++        log::warn!("perfstat_memory_total failed: {}", std::io::Error::last_os_error());
++    }
++    let used = memory.total as f32 - memory.available as f32;
++    serde_json::json!({
++        "total_mem": memory.total,
++        "free_mem": memory.free,
++        "total_swap": memory.swap_total,
++        "free_swap": memory.swap_free,
++        "available_mem": memory.available,
++        "used_mem": used,
++        "process_mem": memory.process,
++        "system_mem": memory.system,
++        "file_cache_mem": memory.file_cache,
++        "used_mem_perc": if memory.total == 0 { 0.0 } else { used / memory.total as f32 * 100f32 },
++    })
++    .to_string()
++}
++
++/// AIX gives a partition no temperature sensors.
++pub fn get_temperatures() -> String {
++    "{}".to_string()
++}
++
++/// `cores` are the logical CPUs. `avg` is user + sys as a share of all cores of the partition, as in lparstat and the
++/// CPU graph of nmon. `used_cores` is physc (UsedCPU in nmon): a core counts in full there, even if only one of its
++/// threads works, so `used_cores` / `entitled` is higher than `avg`.
++pub fn get_cpus() -> String {
++    let mut last = CPUS.lock().unwrap();
++    let mut now = System::default();
++    if unsafe { eww_aix_system(&mut now) } != 1 {
++        log::warn!("perfstat_partition_total failed: {}", std::io::Error::last_os_error());
++    }
++    let old = last.system;
++    // Without an earlier sample, these are the averages since boot.
++    let elapsed = now.timebase.saturating_sub(old.timebase) as f64;
++    let cores_of = |now: u64, old: u64| if elapsed > 0.0 { now.saturating_sub(old) as f64 / elapsed } else { 0.0 };
++    let (user, sys) = (cores_of(now.user, old.user), cores_of(now.sys, old.sys));
++    let used_cores = user + sys + cores_of(now.idle, old.idle) + cores_of(now.wait, old.wait);
++    let share = |cores: f64| if now.entitled > 0.0 { (cores / now.entitled * 100.0).min(100.0) } else { 0.0 };
++    last.system = now;
++
++    let mut samples = HashMap::new();
++    let cores = fetch_all(EMPTY_CPU, eww_aix_cpus)
++        .iter()
++        .map(|cpu| {
++            let name = text(&cpu.name);
++            let usage = percent(cpu, last.cpus.get(&name)) as i64;
++            samples.insert(name.clone(), (cpu.busy, cpu.total));
++            serde_json::json!({ "core": name, "freq": now.mhz, "usage": usage })
++        })
++        .collect::<Vec<_>>();
++    last.cpus = samples;
++    serde_json::json!({
++        "cores": cores,
++        "avg": share(user + sys),
++        "user": share(user),
++        "sys": share(sys),
++        "used_cores": used_cores,
++        "entitled": now.entitled,
++        "threads_per_core": now.threads.max(1),
++    })
++    .to_string()
++}
++
++#[derive(Default)]
++struct ActivitySample {
++    at: Option<Instant>,
++    io: (u64, u64),
++    /// CPU time by pid and start time
++    processes: HashMap<(u64, u64), u64>,
++}
++
++static ACTIVITY: Lazy<Mutex<ActivitySample>> = Lazy::new(Default::default);
++
++/// Disk transfer in bytes per second, and the programs that used the most CPU since the last call, as a share of all
++/// cores of the partition. Processes of the same name are added up. Those that ended in between are missing.
++pub fn get_activity() -> String {
++    let mut last = ACTIVITY.lock().unwrap();
++    let now = Instant::now();
++    let elapsed = last.at.map(|at| now.duration_since(at).as_secs_f64().max(0.001));
++
++    let mut io = (0, 0);
++    let io_ok = unsafe { eww_aix_disk_io(&mut io.0, &mut io.1) } == 1;
++    let rate = |now: u64, old: u64| elapsed.filter(|_| io_ok).map_or(0.0, |secs| now.saturating_sub(old) as f64 / secs);
++    let (read, written) = (rate(io.0, last.io.0), rate(io.1, last.io.1));
++
++    let mut system = System::default();
++    unsafe { eww_aix_system(&mut system) };
++    let mut processes = HashMap::new();
++    let mut programs: HashMap<String, (u32, f64)> = HashMap::new();
++    let mut list = std::ptr::null_mut();
++    let count = unsafe { eww_aix_processes(&mut list) };
++    if count > 0 && !list.is_null() {
++        for p in unsafe { std::slice::from_raw_parts(list, count as usize) } {
++            let key = (p.pid, p.start);
++            if let (Some(secs), true) = (elapsed, system.entitled > 0.0) {
++                // A process that is new since the last call used all of its time since then.
++                let used = p.nsec.saturating_sub(last.processes.get(&key).copied().unwrap_or(0));
++                if used > 0 {
++                    let program = programs.entry(text(&p.name)).or_default();
++                    program.0 += 1;
++                    program.1 += used as f64 / 1e9 / secs / system.entitled * 100.0;
++                }
++            }
++            processes.insert(key, p.nsec);
++        }
++    }
++    unsafe { eww_aix_free(list.cast()) };
++    let mut top: Vec<_> = programs.into_iter().filter(|(_, (_, cpu))| *cpu >= 0.05).collect();
++    top.sort_by(|a, b| b.1 .1.total_cmp(&a.1 .1).then_with(|| a.0.cmp(&b.0)));
++    top.truncate(10);
++
++    *last = ActivitySample { at: Some(now), io, processes };
++    serde_json::json!({
++        "disk_read": read,
++        "disk_write": written,
++        "top": top.iter().map(|(name, (count, cpu))| serde_json::json!({ "name": name, "count": count, "cpu": cpu })).collect::<Vec<_>>(),
++    })
++    .to_string()
++}
++
++/// Same answer as on a Linux machine without a battery.
++pub fn get_battery_capacity() -> Result<String> {
++    Ok(String::new())
++}
++
++pub fn net() -> String {
++    let mut last = NETWORKS.lock().unwrap();
++    let now = Instant::now();
++    let nets: HashMap<String, (u64, u64)> =
++        fetch_all(EMPTY_NET, eww_aix_networks).iter().map(|n| (text(&n.name), (n.sent, n.received))).collect();
++    let result = nets
++        .iter()
++        .map(|(name, (sent, received))| {
++            let (up, down) = match last.as_ref().and_then(|(at, nets)| Some((at, nets.get(name)?))) {
++                Some((at, (old_sent, old_received))) => {
++                    let secs = now.duration_since(*at).as_secs_f64().max(0.001);
++                    (sent.saturating_sub(*old_sent) as f64 / secs, received.saturating_sub(*old_received) as f64 / secs)
++                }
++                None => (0.0, 0.0),
++            };
++            (name.clone(), serde_json::json!({ "NET_UP": up, "NET_DOWN": down }))
++        })
++        .collect::<serde_json::Value>()
++        .to_string();
++    *last = Some((now, nets));
++    result
++}
++
++pub fn get_time() -> String {
++    chrono::offset::Utc::now().timestamp().to_string()
++}
+--- a/eww/crates/eww/src/display_backend.rs	2026-12-26 15:45:16.228239232 +0000
++++ b/eww/crates/eww/src/display_backend.rs	2026-12-26 15:45:16.235104491 +0000
+@@ -221,7 +221,7 @@
+                 Side::Bottom => vec![0,            0,                                                    0,                   root_window_geometry.height as u32 - mon_end_y + dist, 0,     0,         0,     0,         0,     0,         mon_x,  mon_end_x],
+                 // This should never happen but if it does the window will be anchored on the
+                 // right of the screen
+-            }.iter().flat_map(|x| x.to_le_bytes().to_vec()).collect();
++            }.iter().flat_map(|x| x.to_ne_bytes().to_vec()).collect();
+ 
+             self.conn
+                 .change_property(
+--- a/eww/crates/eww/src/ipc_server.rs	2026-12-26 15:45:16.228286063 +0000
++++ b/eww/crates/eww/src/ipc_server.rs	2026-12-26 15:45:16.235151784 +0000
+@@ -45,8 +45,11 @@
+             crate::print_result_err!("sending text response to ipc client", &result);
+         }
+     }
+-    stream_write.shutdown().await?;
+-    Ok(())
++    match stream_write.shutdown().await {
++        // AIX reports this when the client has already closed its end.
++        Err(e) if e.kind() == std::io::ErrorKind::NotConnected => Ok(()),
++        result => Ok(result?),
++    }
+ }
+ 
+ /// Read a single message from a unix stream, and parses it into a `ActionWithServer`
+--- a/eww/crates/eww/src/server.rs	2026-12-26 15:45:16.228345839 +0000
++++ b/eww/crates/eww/src/server.rs	2026-12-26 15:45:16.235211845 +0000
+@@ -11,9 +11,8 @@
+ use std::{
+     cell::RefCell,
+     collections::{HashMap, HashSet},
+-    io::Write,
++    io::{IsTerminal, Write},
+     marker::PhantomData,
+-    os::unix::io::AsRawFd,
+     path::Path,
+     rc::Rc,
+     sync::{atomic::Ordering, Arc},
+@@ -281,13 +280,12 @@
+         .append(true)
+         .open(&log_file_path)
+         .unwrap_or_else(|_| panic!("Error opening log file ({}), for writing", log_file_path.as_ref().to_string_lossy()));
+-    let fd = file.as_raw_fd();
+ 
+-    if nix::unistd::isatty(1)? {
+-        nix::unistd::dup2(fd, std::io::stdout().as_raw_fd())?;
++    if std::io::stdout().is_terminal() {
++        nix::unistd::dup2_stdout(&file)?;
+     }
+-    if nix::unistd::isatty(2)? {
+-        nix::unistd::dup2(fd, std::io::stderr().as_raw_fd())?;
++    if std::io::stderr().is_terminal() {
++        nix::unistd::dup2_stderr(&file)?;
+     }
+ 
+     Ok(ForkResult::Child)
+--- a/eww/rust-toolchain.toml	2026-12-26 15:45:16.232016861 +0000
++++ b/eww/rust-toolchain.toml	1970-01-01 00:00:00.000000000 +0000
+@@ -1,4 +0,0 @@
+-[toolchain]
+-channel = "1.81.0"
+-components = [ "rust-src" ]
+-profile = "default"

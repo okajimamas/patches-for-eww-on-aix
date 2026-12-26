@@ -1,0 +1,40 @@
+* { all: unset; font-family: "Noto Sans", "Noto Sans CJK JP", sans-serif; }
+
+$text: #e8ecf1;
+$muted: #9aa5b4;
+$track: #2a3442;
+
+.monitor {
+  background-color: #121821;
+  border: 1px solid #2f3947;
+  padding: 16px 20px 18px;
+  color: $text;
+  font-size: 13px;
+}
+.time { font-size: 40px; font-weight: 300; }
+.date { font-size: 14px; }
+.muted { color: $muted; }
+.title { font-weight: 600; }
+.note { color: $muted; }
+
+.ring { background-color: $track; }
+.cpu { color: #5fb3f9; }
+.ram { color: #7bd88f; }
+.disk { color: #f5b95f; }
+.ring-value { font-size: 16px; font-weight: 600; }
+
+.graph-box { background-color: #0c1118; border: 1px solid $track; min-height: 54px; margin-bottom: 3px; }
+.graph { color: #5fb3f9; background-color: #0c1118; }
+
+.t { min-height: 7px; background-color: $track; }
+.t1 { background-color: #2f5f8a; }
+.t2 { background-color: #3f8fd0; }
+.t3 { background-color: #f5b95f; }
+.t4 { background-color: #ee6a5f; }
+
+.bar { background-color: $track; min-height: 10px; margin-bottom: 2px; }
+.dot { min-width: 9px; min-height: 9px; }
+.m-process { background-color: #7bd88f; }
+.m-system { background-color: #3f9d8f; }
+.m-cache { background-color: #56708f; }
+.m-free { background-color: $track; }

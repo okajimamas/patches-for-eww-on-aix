@@ -1,0 +1,4 @@
+# NAME  SHA256 or COMMIT  ADDRESS
+eww 48f5aa8b379adf29da0b0bb9ca04164f65d8bdaa https://github.com/elkowar/eww
+zbus 675d170b632a6ad49804c8cf2105d7c31eddd3312555cffd4b740e08e97c25e6 https://static.crates.io/crates/zbus/zbus-3.15.2.crate
+dbusmenu 41298b926573419f21864205317461750b833c596af6ab0bd206e13336f8cee3 https://archive.ubuntu.com/ubuntu/pool/main/libd/libdbusmenu/libdbusmenu_18.10.20180917~bzr492+repack1.orig.tar.xz

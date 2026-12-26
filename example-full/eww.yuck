@@ -1,0 +1,90 @@
+; Larger system monitor for AIX. Open it with: eww open monitor
+; CPU % is user + sys as a share of all cores, as in the CPU graph of nmon and in lparstat.
+; "cores in use" is UsedCPU of nmon (physc): a core counts in full even if only one of its threads works.
+(defpoll host :interval "1h" "uname -n")
+(defpoll os :interval "1h" "echo \"$(uname -s) $(uname -v).$(uname -r)\"")
+
+(defwindow monitor
+  :monitor 0
+  :geometry (geometry :x "-24px" :y "40px" :width "340px" :anchor "top right")
+  :stacking "bg"
+  :wm-ignore false :windowtype "utility"
+  (monitor))
+
+(defwidget monitor []
+  (box :class "monitor" :orientation "v" :space-evenly false :spacing 14
+    (box :space-evenly false
+      (label :class "time" :halign "start" :hexpand true :text {formattime(EWW_TIME, "%H:%M")})
+      (box :orientation "v" :space-evenly false :valign "center"
+        (label :class "date" :halign "end" :text {formattime(EWW_TIME, "%Y-%m-%d")})
+        (label :class "muted" :halign "end" :limit-width 28 :text "${host}  ${os}")))
+    (box :spacing 12
+      (ring :name "CPU" :class "cpu" :value {EWW_CPU.avg})
+      (ring :name "RAM w/o cache" :class "ram" :value {EWW_RAM.used_mem_perc})
+      (ring :name "Disk /" :class "disk" :value {EWW_DISK["/"].used_perc}))
+
+    (section :title "CPU" :note "${round(EWW_CPU.used_cores, 1)} of ${round(EWW_CPU.entitled, 1)} cores in use"
+      (box :class "graph-box"
+        (graph :class "graph" :value {EWW_CPU.avg} :min 0 :max 100 :time-range "3m" :thickness 1.5 :line-style "round"))
+      (threads))
+
+    (section :title "Memory" :note "${round(EWW_RAM.total_mem / 1073741824, 0)} GB"
+      (box :class "bar" :space-evenly false
+        (box :class "m-process" :width {round(298 * EWW_RAM.process_mem / EWW_RAM.total_mem, 0)})
+        (box :class "m-system" :width {round(298 * EWW_RAM.system_mem / EWW_RAM.total_mem, 0)})
+        (box :class "m-cache" :width {round(298 * EWW_RAM.file_cache_mem / EWW_RAM.total_mem, 0)}))
+      (box :spacing 16
+        (memory-part :class "m-process" :name "Process" :bytes {EWW_RAM.process_mem})
+        (memory-part :class "m-system" :name "System" :bytes {EWW_RAM.system_mem}))
+      (box :spacing 16
+        (memory-part :class "m-cache" :name "File cache" :bytes {EWW_RAM.file_cache_mem})
+        (memory-part :class "m-free" :name "Free" :bytes {EWW_RAM.free_mem}))
+      (fact :name "Paging space"
+            :value "${round((EWW_RAM.total_swap - EWW_RAM.free_swap) / 1073741824, 1)} / ${round(EWW_RAM.total_swap / 1073741824, 1)} GB"))
+
+    (section :title "Top programs" :note "% of all cores"
+      (box :orientation "v" :space-evenly false :spacing 5
+        (for p in {jq(EWW_ACTIVITY, ".top[:5]")}
+          (fact :name {p.count > 1 ? "${p.name}  ×${p.count}" : p.name} :value "${round(p.cpu, 1)}%"))))
+
+    (section :title "Transfer" :note "per second"
+      (fact :name "All disks" :value "read ${round(EWW_ACTIVITY.disk_read / 1048576, 1)}   write ${round(EWW_ACTIVITY.disk_write / 1048576, 1)} MB")
+      (box :orientation "v" :space-evenly false :spacing 5
+        (for name in {jq(EWW_NET, "keys | map(select(test(\"^lo\") | not))")}
+          (fact :name name
+                :value "↓ ${round(EWW_NET[name].NET_DOWN / 1024, 0)}   ↑ ${round(EWW_NET[name].NET_UP / 1024, 0)} KB"))))))
+
+(defwidget section [title note]
+  (box :class "section" :orientation "v" :space-evenly false :spacing 5
+    (box :space-evenly false
+      (label :class "title" :halign "start" :hexpand true :text title)
+      (label :class "note" :halign "end" :text note))
+    (children)))
+
+(defwidget ring [name class value]
+  (box :orientation "v" :space-evenly false :spacing 6
+    (overlay
+      (box :width 84 :height 84
+        (circular-progress :class "ring ${class}" :value value :start-at 75 :thickness 8))
+      (label :class "ring-value" :text "${round(value, 0)}%"))
+    (label :class "muted" :text name)))
+
+; One row per core, one square per logical CPU, coloured by use.
+(defwidget threads []
+  (box :orientation "v" :space-evenly false :spacing 2
+    (for row in {jq(EWW_CPU, ".threads_per_core as $n | .cores as $c | [range(0; $c | length; $n)] | map($c[.:. + $n])")}
+      (box :spacing 2
+        (for cpu in row
+          (box :class {cpu.usage >= 75 ? "t t4" : cpu.usage >= 50 ? "t t3" : cpu.usage >= 25 ? "t t2" : cpu.usage >= 5 ? "t t1" : "t"}
+               :tooltip "${cpu.core}: ${cpu.usage}%"))))))
+
+(defwidget memory-part [class name bytes]
+  (box :space-evenly false :spacing 6
+    (box :class "dot ${class}" :valign "center")
+    (label :class "muted" :halign "start" :hexpand true :text name)
+    (label :halign "end" :text "${round(bytes / EWW_RAM.total_mem * 100, 1)}%")))
+
+(defwidget fact [name value]
+  (box :space-evenly false
+    (label :class "muted" :halign "start" :hexpand true :limit-width 24 :text name)
+    (label :halign "end" :text value)))

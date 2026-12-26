@@ -1,0 +1,30 @@
+eww for AIX - unofficial port
+
+This package is not made, endorsed or supported by the eww authors.
+
+Upstream:  https://github.com/elkowar/eww commit 48f5aa8 (MIT)
+Changes:   written by Claude Code (AI): CPU, memory, disk and network values of AIX,
+           smaller fixes; see README.port in this directory
+Bundled:   compiled into the program: libdbusmenu 18.10 (LGPL-2.1 or LGPL-3) and
+           Rust crates. RUST-CRATES in /opt/eww/share/licenses lists the crates
+           with their licenses, crates/ holds the license texts.
+Added:     malloc0.c (makes malloc(0) return a pointer; MIT)
+Source:    the complete modified source with all crates and the build recipe are
+           in the matching source package (.src.rpm). The crates for Windows are
+           empty there, because eww for AIX does not use them.
+
+Needs:     gtk3-common-unofficial (GTK 3, cairo, pango, X11, icons), and glib2 and
+           gdk-pixbuf from the AIX Toolbox
+           Install with dnf from the AIX Toolbox, so that glib2, zlib and expat are
+           updated too: the versions of a fresh AIX image are too old.
+           The AIX fileset libunwind.rte (IBM Open XL C++ Runtime): /usr/lib/libunwind.a
+           For Japanese text: noto-sans-cjk-jp-fonts-unofficial
+           Built on AIX 7.3 TL4 for POWER9 and later. Earlier AIX levels are not
+           tested. Does not run on POWER8.
+Not included: Wayland, temperature and battery values
+
+Start:     /opt/eww/bin/eww -c /opt/eww/share/examples/monitor open monitor
+Stop:      /opt/eww/bin/eww -c /opt/eww/share/examples/monitor kill
+           share/examples/monitor-full is a larger example; its window is also named
+           monitor. Copy one to ~/.config/eww to change it;
+           then -c is not needed.

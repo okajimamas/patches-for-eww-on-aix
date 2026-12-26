@@ -1,0 +1,30 @@
+* { all: unset; font-family: "Noto Sans", "Noto Sans CJK JP", sans-serif; }
+
+$text: #e8ecf1;
+$muted: #9aa5b4;
+
+.monitor {
+  background-color: #121821;
+  border: 1px solid #2f3947;
+  padding: 20px;
+  color: $text;
+  font-size: 13px;
+}
+.time { font-size: 44px; font-weight: 300; }
+.date { font-size: 14px; }
+.host { color: $muted; margin-top: 2px; }
+
+.ring { background-color: #2a3442; }
+.cpu { color: #5fb3f9; }
+.ram { color: #7bd88f; }
+.disk { color: #f5b95f; }
+.ring-value { font-size: 16px; font-weight: 600; }
+.ring-name { color: $muted; }
+
+.t { min-height: 9px; border-radius: 2px; background-color: #2a3442; }
+.t1 { background-color: #2f5f8a; }
+.t2 { background-color: #3f8fd0; }
+.t3 { background-color: #f5b95f; }
+.t4 { background-color: #ee6a5f; }
+
+.fact-name { color: $muted; }

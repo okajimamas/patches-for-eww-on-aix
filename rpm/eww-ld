@@ -1,0 +1,8 @@
+#!/bin/sh
+# Copyright 2026 okajimamas. SPDX-License-Identifier: MIT
+# ld for the Rust links of eww. rustc calls the AIX ld directly (its -b options and export lists do not work through gcc).
+# GTKDEV: library folder of the shared GTK package while building. MALLOC0: object file that makes malloc(0) return a pointer.
+# malloc(0) goes first, before libc. Our library path goes last (the last -blibpath wins); /opt/freeware/lib comes before
+# lib64, so that only one libintl is loaded.
+exec /usr/bin/ld -L"$GTKDEV" "$MALLOC0" "$@" -bbigtoc -bnoipath \
+  -blibpath:/opt/gtk3-common/lib:/opt/freeware/lib/pthread/ppc64:/opt/freeware/lib:/opt/freeware/lib64:/usr/lib:/lib

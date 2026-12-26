@@ -1,0 +1,317 @@
+zbus 3.15.2: sends messages on AIX without passing file descriptors.
+Written by Claude Code (AI), directed by okajimamas, December 2026. License: MIT, as zbus.
+
+--- a/zbus/Cargo.toml	2026-12-26 15:45:16.232069792 +0000
++++ b/zbus/Cargo.toml	2026-12-26 15:45:16.238626677 +0000
+@@ -240,13 +240,14 @@
+ [target."cfg(target_os = \"macos\")".dependencies.async-process]
+ version = "1.7.0"
+ 
+-[target."cfg(unix)".dependencies.nix]
++[target.'cfg(all(unix, not(target_os = "aix")))'.dependencies.nix]
+ version = "0.26.0"
+-features = [
+-    "socket",
+-    "uio",
+-    "user",
+-]
++features = ["socket", "uio", "user"]
++default-features = false
++
++[target.'cfg(target_os = "aix")'.dependencies.nix]
++version = "0.31"
++features = ["user"]
+ default-features = false
+ 
+ [target."cfg(windows)".dependencies.uds_windows]
+--- a/zbus/Cargo.toml.orig	2026-12-26 15:45:16.232081586 +0000
++++ b/zbus/Cargo.toml.orig	1970-01-01 00:00:00.000000000 +0000
+@@ -1,144 +0,0 @@
+-[package]
+-name = "zbus"
+-version = "3.15.2"
+-authors = ["Zeeshan Ali Khan <zeeshanak@gnome.org>"]
+-edition = "2018"
+-rust-version = "1.64"
+-
+-description = "API for D-Bus communication"
+-repository = "https://github.com/dbus2/zbus/"
+-keywords = ["D-Bus", "DBus", "IPC"]
+-license = "MIT"
+-categories = ["os::unix-apis"]
+-readme = "README.md"
+-
+-[features]
+-default = ["async-io"]
+-xml = ["serde-xml-rs"]
+-gvariant = ["zvariant/gvariant"]
+-uuid = ["zvariant/uuid"]
+-url = ["zvariant/url"]
+-time = ["zvariant/time"]
+-chrono = ["zvariant/chrono"]
+-windows-gdbus = []
+-async-io = [
+-  "dep:async-io",
+-  "async-executor",
+-  "async-task",
+-  "async-lock",
+-  "async-fs",
+-  "blocking",
+-  "futures-util/io",
+-]
+-tokio = ["dep:tokio"]
+-vsock = ["dep:vsock", "dep:async-io"]
+-tokio-vsock = ["dep:tokio-vsock", "tokio"]
+-
+-[dependencies]
+-byteorder = "1.4.3"
+-serde = { version = "1.0", features = ["derive"] }
+-serde_repr = "0.1.9"
+-zvariant = { path = "../zvariant", version = "3.15.0", default-features = false, features = [
+-  "enumflags2",
+-] }
+-zbus_names = { path = "../zbus_names", version = "2.6" }
+-zbus_macros = { path = "../zbus_macros", version = "=3.15.2" }
+-enumflags2 = { version = "0.7.7", features = ["serde"] }
+-serde-xml-rs = { version = "0.4.1", optional = true }
+-derivative = "2.2"
+-once_cell = "1.4.0"
+-async-io = { version = "1.12.0", optional = true }
+-futures-core = "0.3.25"
+-futures-sink = "0.3.25"
+-futures-util = { version = "0.3.25", default-features = false, features = [
+-  "sink",
+-  "std",
+-] }
+-async-lock = { version = "2.6.0", optional = true }
+-async-broadcast = "0.5.0"
+-async-executor = { version = "1.5.0", optional = true }
+-blocking = { version = "1.0.2", optional = true }
+-async-task = { version = "4.3.0", optional = true }
+-hex = "0.4.3"
+-ordered-stream = "0.2"
+-rand = "0.8.5"
+-sha1 = { version = "0.10.5", features = ["std"] }
+-event-listener = "2.5.3"
+-static_assertions = "1.1.0"
+-async-recursion = "1.0.0"
+-async-trait = "0.1.58"
+-async-fs = { version = "1.6.0", optional = true }
+-# FIXME: We should only enable process feature for Mac OS. See comment on async-process below for why we can't.
+-tokio = { version = "1.21.2", optional = true, features = [
+-  "rt",
+-  "net",
+-  "time",
+-  "fs",
+-  "io-util",
+-  "process",
+-  "sync",
+-  "tracing",
+-] }
+-tracing = "0.1.37"
+-vsock = { version = "0.3.0", optional = true }
+-tokio-vsock = { version = "0.3.3", optional = true }
+-quick-xml = { version = "0.27.1", features = [
+-  "serialize",
+-  "overlapped-lists",
+-], optional = true }
+-xdg-home = "1.0.0"
+-
+-[target.'cfg(windows)'.dependencies]
+-winapi = { version = "0.3", features = [
+-  "handleapi",
+-  "iphlpapi",
+-  "memoryapi",
+-  "processthreadsapi",
+-  "sddl",
+-  "securitybaseapi",
+-  "synchapi",
+-  "tcpmib",
+-  "winbase",
+-  "winerror",
+-  "winsock2",
+-] }
+-uds_windows = "1.0.2"
+-
+-[target.'cfg(unix)'.dependencies]
+-nix = { version = "0.26.0", default-features = false, features = [
+-  "socket",
+-  "uio",
+-  "user",
+-] }
+-
+-[target.'cfg(target_os = "macos")'.dependencies]
+-# FIXME: This should only be enabled if async-io feature is enabled but currently
+-# Cargo doesn't provide a way to do that for only specific target OS: https://github.com/rust-lang/cargo/issues/1197.
+-async-process = "1.7.0"
+-
+-[dev-dependencies]
+-doc-comment = "0.3.3"
+-futures-util = "0.3.25" # activate default features
+-ntest = "0.9.0"
+-test-log = { version = "0.2.11", features = [
+-  "trace",
+-], default-features = false }
+-tokio = { version = "1", features = [
+-  "macros",
+-  "rt-multi-thread",
+-  "fs",
+-  "io-util",
+-  "net",
+-  "sync",
+-] }
+-async-std = { version = "1.12.0", features = ["attributes"] }
+-tracing-subscriber = { version = "0.3.16", features = [
+-  "env-filter",
+-  "fmt",
+-  "ansi",
+-], default-features = false }
+-tempfile = "3.3.0"
+-
+-[package.metadata.docs.rs]
+-all-features = true
+-targets = ["x86_64-unknown-linux-gnu"]
+--- a/zbus/src/raw/socket.rs	2026-12-26 15:45:16.232868511 +0000
++++ b/zbus/src/raw/socket.rs	2026-12-26 15:45:16.239378981 +0000
+@@ -2,7 +2,7 @@
+ use async_io::Async;
+ #[cfg(not(feature = "tokio"))]
+ use futures_core::ready;
+-#[cfg(unix)]
++#[cfg(all(unix, not(target_os = "aix")))]
+ use std::io::{IoSlice, IoSliceMut};
+ #[cfg(feature = "tokio")]
+ use std::pin::Pin;
+@@ -19,7 +19,7 @@
+ #[cfg(all(windows, not(feature = "tokio")))]
+ use uds_windows::UnixStream;
+ 
+-#[cfg(unix)]
++#[cfg(all(unix, not(target_os = "aix")))]
+ use nix::{
+     cmsg_space,
+     sys::socket::{recvmsg, sendmsg, ControlMessage, ControlMessageOwned, MsgFlags, UnixAddr},
+@@ -30,10 +30,50 @@
+ #[cfg(all(unix, not(feature = "tokio")))]
+ use std::os::unix::net::UnixStream;
+ 
++#[cfg(all(unix, not(target_os = "aix")))]
++use crate::utils::FDS_MAX;
+ #[cfg(unix)]
+-use crate::{utils::FDS_MAX, OwnedFd};
++use crate::OwnedFd;
+ 
+-#[cfg(unix)]
++// AIX: nix's socket module does not build there, so messages go through std.
++// File descriptors cannot be passed (`can_pass_unix_fd` returns false).
++#[cfg(target_os = "aix")]
++fn borrow_stream(fd: RawFd) -> std::mem::ManuallyDrop<std::os::unix::net::UnixStream> {
++    // SAFETY: the caller owns `fd` for the whole call, and ManuallyDrop never closes it.
++    std::mem::ManuallyDrop::new(unsafe { std::os::unix::net::UnixStream::from_raw_fd(fd) })
++}
++
++#[cfg(target_os = "aix")]
++fn fd_recvmsg(fd: RawFd, buffer: &mut [u8]) -> io::Result<(usize, Vec<OwnedFd>)> {
++    use std::io::Read;
++    match (&*borrow_stream(fd)).read(buffer)? {
++        0 => Err(io::Error::new(
++            io::ErrorKind::BrokenPipe,
++            "failed to read from socket",
++        )),
++        n => Ok((n, vec![])),
++    }
++}
++
++#[cfg(target_os = "aix")]
++fn fd_sendmsg(fd: RawFd, buffer: &[u8], fds: &[RawFd]) -> io::Result<usize> {
++    use std::io::Write;
++    if !fds.is_empty() {
++        return Err(io::Error::new(
++            io::ErrorKind::InvalidInput,
++            "passing file descriptors is not supported on AIX",
++        ));
++    }
++    match (&*borrow_stream(fd)).write(buffer)? {
++        0 => Err(io::Error::new(
++            io::ErrorKind::WriteZero,
++            "failed to write to buffer",
++        )),
++        n => Ok(n),
++    }
++}
++
++#[cfg(all(unix, not(target_os = "aix")))]
+ fn fd_recvmsg(fd: RawFd, buffer: &mut [u8]) -> io::Result<(usize, Vec<OwnedFd>)> {
+     let mut iov = [IoSliceMut::new(buffer)];
+     let mut cmsgspace = cmsg_space!([RawFd; FDS_MAX]);
+@@ -63,7 +103,7 @@
+     Ok((msg.bytes, fds))
+ }
+ 
+-#[cfg(unix)]
++#[cfg(all(unix, not(target_os = "aix")))]
+ fn fd_sendmsg(fd: RawFd, buffer: &[u8], fds: &[RawFd]) -> io::Result<usize> {
+     let cmsg = if !fds.is_empty() {
+         vec![ControlMessage::ScmRights(fds)]
+@@ -94,6 +134,12 @@
+             .map_err(|e| e.into())
+     }
+ 
++    #[cfg(target_os = "aix")]
++    {
++        let _ = fd;
++        Ok(None)
++    }
++
+     #[cfg(any(
+         target_os = "macos",
+         target_os = "ios",
+@@ -122,6 +168,12 @@
+             .map_err(|e| e.into())
+     }
+ 
++    #[cfg(target_os = "aix")]
++    {
++        let _ = fd;
++        Ok(None)
++    }
++
+     #[cfg(any(
+         target_os = "macos",
+         target_os = "ios",
+@@ -278,6 +330,11 @@
+ 
+ #[cfg(all(unix, not(feature = "tokio")))]
+ impl Socket for Async<UnixStream> {
++    #[cfg(target_os = "aix")]
++    fn can_pass_unix_fd(&self) -> bool {
++        false
++    }
++
+     fn poll_recvmsg(&mut self, cx: &mut Context<'_>, buf: &mut [u8]) -> PollRecvmsg {
+         let (len, fds) = loop {
+             match fd_recvmsg(self.as_raw_fd(), buf) {
+@@ -336,6 +393,11 @@
+ 
+ #[cfg(all(unix, feature = "tokio"))]
+ impl Socket for tokio::net::UnixStream {
++    #[cfg(target_os = "aix")]
++    fn can_pass_unix_fd(&self) -> bool {
++        false
++    }
++
+     fn poll_recvmsg(&mut self, cx: &mut Context<'_>, buf: &mut [u8]) -> PollRecvmsg {
+         loop {
+             match self.try_io(tokio::io::Interest::READABLE, || {
+@@ -401,6 +463,11 @@
+ 
+ #[cfg(all(windows, not(feature = "tokio")))]
+ impl Socket for Async<UnixStream> {
++    #[cfg(target_os = "aix")]
++    fn can_pass_unix_fd(&self) -> bool {
++        false
++    }
++
+     fn can_pass_unix_fd(&self) -> bool {
+         false
+     }
