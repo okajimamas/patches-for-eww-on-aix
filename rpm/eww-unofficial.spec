@@ -21,7 +21,7 @@ Version:        0.6.0
 Release:        1
 Summary:        Desktop widgets (unofficial AIX port of eww)
 # The Rust crates in the program are under MIT, Apache-2.0 and similar licenses: see RUST-CRATES.
-License:        MIT AND Apache-2.0 AND LGPL-3.0-only AND CC0-1.0 AND Unicode-DFS-2016
+License:        MIT AND Apache-2.0 AND LGPL-3.0-only AND CC0-1.0 AND Unicode-DFS-2016 AND (Apache-2.0 WITH LLVM-exception)
 URL:            https://github.com/elkowar/eww
 Group:          User Interface/Desktops
 Vendor:         %{vendor}

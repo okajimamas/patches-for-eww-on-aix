@@ -27,9 +27,10 @@ these changes are ours: please report problems on AIX here, not to the original 
 
 ## How this was made
 
-The upstream sources are written by the people above. The files in `dbusmenu-generated.patch` come from the generators of
-GLib. The other patches, the scripts, the recipe, the examples, `rpm/malloc0.c` and this text were written by
-[Claude Code](https://claude.com/claude-code), the AI coding tool of Anthropic. okajimamas directed the work.
+The upstream sources are written by the people above. The files in `dbusmenu-generated.patch` are
+generated from the sources of libdbusmenu. The other patches, the scripts, the recipe, the examples, `rpm/malloc0.c` and
+this text were written by [Claude Code](https://claude.com/claude-code), the AI coding tool of Anthropic. okajimamas
+directed the work.
 
 Only source is published here: patches and build recipes. There are no built packages. There is no warranty of any kind.
 
@@ -101,10 +102,10 @@ are welcome: please open an issue.
 |---|---|---|---|
 | eww (not included) | [elkowar/eww](https://github.com/elkowar/eww) | Copyright 2020 ElKowar | MIT |
 | zbus 3.15.2 (not included) | [crates.io](https://crates.io/crates/zbus/3.15.2) | Zeeshan Ali Khan and others | MIT |
-| libdbusmenu 18.10 (not included) | source archive of Ubuntu, see `sources.txt` | Canonical Ltd.: Ted Gould, Aurélien Gâteau and others | LGPL-2.1 or LGPL-3 |
-| other Rust crates (not included) | crates.io | see `licenses/` in the archive that `prepare-source.sh` makes | mostly MIT and Apache-2.0, each crate its own |
+| libdbusmenu 18.10 (not included) | source archive of Ubuntu, see `sources.txt` | Canonical Ltd.: Ted Gould, Aurélien Gâteau and others | LGPL-2.1-only or LGPL-3.0-only |
+| other Rust crates (not included) | crates.io | see `licenses/` in the archive that `prepare-source.sh` makes | mostly MIT and Apache-2.0, each crate its own; the four `dbusmenu-*` crates LGPL-3.0-only, `notify` CC0-1.0, `target-lexicon` Apache-2.0 WITH LLVM-exception, `unicode-ident` also Unicode-DFS-2016 |
 | `patches/eww-aix.patch`, `patches/zbus-aix.patch` | this project | Copyright 2026 okajimamas, written with Claude Code | MIT |
-| `patches/dbusmenu-generated.patch` | output of glib-genmarshal and glib-mkenums for libdbusmenu | as libdbusmenu | LGPL-2.1 or LGPL-3 |
+| `patches/dbusmenu-generated.patch` | files that the build of libdbusmenu generates: output of glib-genmarshal and glib-mkenums, and `dbus-menu-clean.xml*`, made from its `dbus-menu.xml` | Copyright 2009 Canonical Ltd.: Ted Gould, Aurélien Gâteau | LGPL-2.1-only or LGPL-3.0-only |
 | `rpm/`, `prepare-source.sh`, `example/`, `example-full/` | this project | Copyright 2026 okajimamas, written with Claude Code | MIT |
 
 The license texts are in `LICENSE` and `LICENSES/`.

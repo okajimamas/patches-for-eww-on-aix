@@ -1,5 +1,8 @@
-libdbusmenu 18.10: files that its build generates (glib-genmarshal, glib-mkenums), so that it builds without autotools.
-License: LGPL-2.1 or LGPL-3, as libdbusmenu.
+libdbusmenu 18.10: files that its build generates, so that it builds without autotools:
+output of glib-genmarshal and glib-mkenums, and dbus-menu-clean.xml, dbus-menu-clean.xml.c and dbus-menu-clean.xml.h,
+which are made from dbus-menu.xml. The build of libdbusmenu removes the comments of that file, and with them this notice:
+Copyright 2009 Canonical Ltd. Authors: Ted Gould, Aurélien Gâteau.
+License: LGPL-2.1-only or LGPL-3.0-only, as libdbusmenu.
 
 --- a/dbusmenu/config.h	1970-01-01 00:00:00.000000000 +0000
 +++ b/dbusmenu/config.h	2026-12-26 15:45:16.256031604 +0000
